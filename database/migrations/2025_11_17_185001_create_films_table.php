@@ -12,7 +12,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('films', function (Blueprint $table) {
-            $table->id();
+            $table->integer('id')->primary();
+            $table->string('title')->index();
+            $table->integer('episode_id');
+            $table->text('opening_crawl')->nullable();
+            $table->string('director')->nullable();
+            $table->string('producer')->nullable();
+            $table->date('release_date')->nullable();
+            $table->json('characters')->nullable();
+            $table->json('planets')->nullable();
+            $table->json('starships')->nullable();
+            $table->json('vehicles')->nullable();
+            $table->json('species')->nullable();
+            $table->string('url')->nullable();
             $table->timestamps();
         });
     }

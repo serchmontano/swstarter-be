@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('statistics', function (Blueprint $table) {
             $table->id();
+            $table->json('top_queries');
+            $table->float('avg_response_time_ms');
+            $table->json('popular_hours');
+            $table->json('resource_distribution');
+            $table->integer('total_searches');
+            $table->timestamp('computed_at');
             $table->timestamps();
         });
     }

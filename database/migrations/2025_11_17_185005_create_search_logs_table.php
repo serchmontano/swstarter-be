@@ -13,7 +13,13 @@ return new class extends Migration
     {
         Schema::create('search_logs', function (Blueprint $table) {
             $table->id();
+            $table->string('resource_type')->index();
+            $table->string('query')->nullable()->index();
+            $table->integer('resource_id')->nullable();
+            $table->integer('response_time_ms');
+            $table->ipAddress('ip_address')->nullable();
             $table->timestamps();
+            $table->index('created_at');
         });
     }
 
