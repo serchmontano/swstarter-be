@@ -1,8 +1,10 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
+use App\Jobs\ComputeStatistics;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Schedule tasks
+Schedule::job(new ComputeStatistics())->everyFiveMinutes();
+
+// Custom console commands can be registered here
