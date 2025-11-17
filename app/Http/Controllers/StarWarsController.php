@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Film;
+use App\Models\Person;
+use App\Models\SearchLog;
 use Illuminate\Http\Request;
 
 class StarWarsController extends Controller

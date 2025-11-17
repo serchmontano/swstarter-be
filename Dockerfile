@@ -29,8 +29,8 @@ WORKDIR /var/www
 # Copy files
 COPY . .
 
-# Install dependencies
-RUN composer install --no-interaction --optimize-autoloader --no-dev
+# Install dependencies (including dev for local development)
+RUN composer install --no-interaction --optimize-autoloader
 
 # Permissions
 RUN chown -R www-data:www-data /var/www \

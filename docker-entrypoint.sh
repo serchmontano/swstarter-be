@@ -3,17 +3,19 @@ set -e
 
 echo "🚀 Starting SWStarter Backend..."
 
-# Wait for MySQL to be ready
+# Wait for MySQL to be ready (using PHP instead of mysqladmin)
 echo "⏳ Waiting for MySQL..."
-while ! mysqladmin ping -h"mysql" --silent; do
-    sleep 1
+until php -r "new PDO('mysql:host=mysql;port=3306', 'root', 'root');" 2>/dev/null; do
+    echo "MySQL is unavailable - sleeping"
+    sleep 2
 done
 echo "✅ MySQL is ready!"
 
-# Wait for Redis to be ready
+# Wait for Redis to be ready (using PHP instead of redis-cli)
 echo "⏳ Waiting for Redis..."
-while ! redis-cli -h redis ping > /dev/null 2>&1; do
-    sleep 1
+until php -r "\$redis = new Redis(); \$redis->connect('redis', 6379); \$redis->ping();" 2>/dev/null; do
+    echo "Redis is unavailable - sleeping"
+    sleep 2
 done
 echo "✅ Redis is ready!"
 
@@ -23,7 +25,7 @@ if [ ! -f ".env" ]; then
     cp .env.example .env
 fi
 
-if grep -q "APP_KEY=$" .env; then
+if grep -q "APP_KEY=$" .env || grep -q "APP_KEY=\"\"" .env; then
     echo "🔑 Generating application key..."
     php artisan key:generate --force
 fi
@@ -34,7 +36,7 @@ php artisan migrate --force
 
 # Pre-fetch SWAPI data
 echo "🌟 Syncing Star Wars data from SWAPI..."
-php artisan swapi:sync --force
+php artisan swapi:sync --force || echo "⚠️  SWAPI sync failed, continuing..."
 
 echo "✨ Setup complete! Starting server..."
 
