@@ -20,6 +20,7 @@ curl http://localhost:8000/api/starwars/people?query=luke
 - `GET /api/starwars/resources` - List available resources
 - `GET /api/starwars/{resource}?query={search}` - Search resources
 - `GET /api/starwars/{resource}/{id}` - Get by ID
+- `POST /api/starwars/batch` - Get multiple resources by IDs
 - `GET /api/statistics` - Statistics (computed every 5 min)
 
 ### Examples
@@ -38,6 +39,22 @@ curl "http://localhost:8000/api/starwars/films?query=empire"
 
 # Get person by ID
 curl http://localhost:8000/api/starwars/people/1
+
+# Get multiple people by IDs
+curl -X POST http://localhost:8000/api/starwars/batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ids": [1, 2, 3, 4, 5],
+    "resource_type": "people"
+  }'
+
+# Get multiple films by IDs
+curl -X POST http://localhost:8000/api/starwars/batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ids": [1, 2, 3],
+    "resource_type": "films"
+  }'
 
 # View statistics (wait 5 min or force computation)
 curl http://localhost:8000/api/statistics
@@ -111,4 +128,16 @@ docker-compose exec backend php artisan queue:work --once
 # Option 2: Via Tinker
 docker-compose exec backend php artisan tinker
 >>> dispatch(new \App\Jobs\ComputeStatistics());
+```
+
+### Scheduled Tasks (Cron Jobs)
+```bash
+# List all scheduled tasks
+docker-compose exec backend php artisan schedule:list
+
+# Run scheduled tasks manually (for testing)
+docker-compose exec backend php artisan schedule:run
+
+# View scheduler logs
+docker-compose logs -f scheduler
 ```

@@ -118,6 +118,52 @@ class StarWarsController extends Controller
         }
     }
 
+    public function batch(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'required|integer',
+            'resource_type' => 'required|string',
+        ]);
+
+        $ids = $request->input('ids');
+        $resourceType = $request->input('resource_type');
+
+        if (!in_array($resourceType, config('swapi.enabled_resources'))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid resource type',
+            ], 400);
+        }
+
+        try {
+            $model = $this->getModel($resourceType);
+            $results = $model::whereIn('id', $ids)->get();
+
+            $nameField = $resourceType === 'films' ? 'title' : 'name';
+
+            $formattedResults = $results->map(function ($item) use ($nameField, $resourceType) {
+                return [
+                    'id' => $item->id,
+                    'name' => $item->$nameField ?? null,
+                    'resource_type' => $resourceType,
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'count' => $formattedResults->count(),
+                'results' => $formattedResults,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while fetching resources',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
     private function performSearch(string $resource, ?string $query, int $perPage)
     {
         $model = $this->getModel($resource);
